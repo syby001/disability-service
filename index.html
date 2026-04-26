@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>助残需求 - 残疾人服务小助手</title>
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --card: #FFFFFF;
+      --primary: #2A9D8F;
+      --primary-light: #E8F8F5;
+      --primary-dark: #1E7A6E;
+      --accent: #F4A261;
+      --text: #1A1A2E;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+      --danger: #E76F51;
+      --success: #2A9D8F;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 430px;
+      margin: 0 auto;
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, #52C4B0 100%);
+      padding: 32px 20px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 300px;
+      height: 300px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50%;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -40%;
+      left: -20%;
+      width: 200px;
+      height: 200px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .header-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      border: 2px solid rgba(255,255,255,0.3);
+      flex-shrink: 0;
+    }
+    .header-info h1 {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .header-info p {
+      color: rgba(255,255,255,0.75);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.15);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #fff;
+      margin-top: 6px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #A8E6CF;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      background: var(--card);
+      padding: 0 16px;
+      gap: 4px;
+      margin-top: -28px;
+      position: relative;
+      z-index: 2;
+      border-radius: var(--radius) var(--radius) 0 0;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 14px 8px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.25s;
+      font-family: inherit;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    /* Cards */
+    .page { display: none; padding: 20px 16px; }
+    .page.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+      font-weight: 500;
+    }
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #FAFAFA;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(42,157,143,0.1);
+    }
+    .form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #FAFAFA;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(42,157,143,0.1);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Tags */
+    .tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #FAFAFA;
+      color: var(--text-secondary);
+      font-family: inherit;
+    }
+    .tag.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Button */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, #52C4B0 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 8px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Service list */
+    .service-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #F0F0F0;
+      cursor: pointer;
+    }
+    .service-item:last-child { border-bottom: none; }
+    .service-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .service-info { flex: 1; }
+    .service-name { font-size: 14px; font-weight: 600; }
+    .service-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .service-arrow { color: #CBD5E1; font-size: 18px; }
+
+    /* Need item */
+    .need-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: var(--card);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .need-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .need-content { flex: 1; }
+    .need-title { font-size: 14px; font-weight: 600; }
+    .need-meta { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .need-priority {
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .priority-high { background: #FEF2F2; color: #E76F51; }
+    .priority-mid { background: #FFFBEB; color: #F59E0B; }
+    .priority-low { background: var(--primary-light); color: var(--primary-dark); }
+
+    /* Emergency contact */
+    .emergency-card {
+      background: linear-gradient(135deg, #E76F51 0%, #F4A261 100%);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .emergency-card h3 { font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .ec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .ec-row:last-child { border-bottom: none; }
+    .ec-name { font-size: 13px; opacity: 0.9; }
+    .ec-phone {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ec-call-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 24px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--primary), #D0E8E4);
+      border-radius: 1px;
+    }
+    .timeline-item { position: relative; margin-bottom: 18px; }
+    .timeline-dot {
+      position: absolute;
+      left: -24px;
+      top: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .timeline-date { font-size: 11px; color: var(--text-secondary); margin-bottom: 3px; }
+    .timeline-content { font-size: 13px; color: var(--text); background: var(--card); border-radius: var(--radius-sm); padding: 10px 12px; border: 1px solid var(--border); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1A1A2E;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      z-index: 9999;
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      z-index: 100;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.05);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item .nav-icon { font-size: 22px; }
+
+    /* Progress bar */
+    .progress-section { margin-bottom: 16px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+    .progress-bar { height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #52C4B0); border-radius: 3px; transition: width 0.6s ease; }
+
+    /* Avatar editor */
+    .avatar-editor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .avatar-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 10px;
+      border: 3px solid var(--primary);
+    }
+    .avatar-edit-btn {
+      font-size: 12px;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: none;
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+    .section-more { font-size: 12px; color: var(--primary); }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    .switch-row:last-child { border-bottom: none; }
+    .switch-info .switch-title { font-size: 14px; font-weight: 500; }
+    .switch-info .switch-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .switch {
+      width: 44px;
+      height: 26px;
+      background: #D1D5DB;
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+      border: none;
+      flex-shrink: 0;
+    }
+    .switch.on { background: var(--primary); }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch.on::after { transform: translateX(18px); }
+
+    /* Mask modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.show { display: flex; animation: fadeIn 0.2s; }
+    .modal-sheet {
+      background: var(--card);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 430px;
+      padding: 24px 20px;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      animation: slideUp 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-handle {
+      width: 36px;
+      height: 4px;
+      background: #D1D5DB;
+      border-radius: 2px;
+      margin: 0 auto 18px;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 18px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-content">
+    <div class="header-avatar" id="headerAvatar">👤</div>
+    <div class="header-info">
+      <h1 id="headerName">未填写姓名</h1>
+      <p id="headerSub">残疾人服务小助手</p>
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        <span>服务在线</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(0)">📋 信息</button>
+  <button class="tab-btn" onclick="switchTab(1)">🛠️ 需求</button>
+  <button class="tab-btn" onclick="switchTab(2)">🏥 服务</button>
+  <button class="tab-btn" onclick="switchTab(3)">📞 紧急</button>
+</div>
+
+<!-- Page 0: 基本信息 -->
+<div class="page active" id="page0">
+  <div class="card" style="margin-top: -6px;">
+    <div class="avatar-editor">
+      <div class="avatar-preview" id="avatarPreview">👤</div>
+      <button class="avatar-edit-btn" onclick="showToast('头像修改功能开发中')">✏️ 修改头像</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">姓名 *</label>
+      <input class="form-input" type="text" id="inputName" placeholder="请输入真实姓名" maxlength="20" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">性别</label>
+        <select class="form-select" id="inputGender">
+          <option value="">请选择</option>
+          <option value="男">男</option>
+          <option value="女">女</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">年龄</label>
+        <input class="form-input" type="number" id="inputAge" placeholder="年龄" min="0" max="120" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">身份证号</label>
+      <input class="form-input" type="text" id="inputIdCard" placeholder="请输入身份证号" maxlength="18" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">残疾类型</label>
+        <select class="form-select" id="inputDisabilityType">
+          <option value="">请选择</option>
+          <option>视力残疾</option>
+          <option>听力残疾</option>
+          <option>言语残疾</option>
+          <option>肢体残疾</option>
+          <option>智力残疾</option>
+          <option>精神残疾</option>
+          <option>多重残疾</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">残疾等级</label>
+        <select class="form-select" id="inputDisabilityLevel">
+          <option value="">请选择</option>
+          <option>一级</option>
+          <option>二级</option>
+          <option>三级</option>
+          <option>四级</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">残疾证号</label>
+      <input class="form-input" type="text" id="inputDisabilityCard" placeholder="请输入残疾证号" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">联系电话</label>
+      <input class="form-input" type="tel" id="inputPhone" placeholder="请输入手机号码" maxlength="11" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">所在地区</label>
+      <input class="form-input" type="text" id="inputAddress" placeholder="省/市/区 + 详细地址" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">经济状况</label>
+      <select class="form-select" id="inputEconomy">
+        <option value="">请选择</option>
+        <option>低保户</option>
+        <option>特困人员</option>
+        <option>低收入家庭</option>
+        <option>一般家庭</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">照护人</label>
+      <input class="form-input" type="text" id="inputCaregiver" placeholder="照护人姓名" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">健康状况备注</label>
+      <input class="form-input" type="text" id="inputHealthNote" placeholder="如：高血压病史、糖尿病等" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">个人简介 / 特殊说明</label>
+      <input class="form-input" type="text" id="inputBio" placeholder="请简要描述您的需求或特殊情况" style="height:60px;" />
+    </div>
+    <button class="btn-primary" onclick="saveBasicInfo()">💾 保存基本信息</button>
+  </div>
+</div>
+
+<!-- Page 1: 需求 -->
+<div class="page" id="page1">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="statNeeds">0</div>
+      <div class="stat-label">已提交需求</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statProcessing">0</div>
+      <div class="stat-label">处理中</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statDone">0</div>
+      <div class="stat-label">已完成</div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>本月需求满足率</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <span class="section-title">📌 我的需求</span>
+    <span class="section-more" onclick="openNeedModal()">+ 添加需求</span>
+  </div>
+
+  <div id="needList">
+    <div class="need-item" style="justify-content:center;flex-direction:column;gap:8px;">
+      <span style="font-size:36px;">📝</span>
+      <span style="color:var(--text-secondary);font-size:13px;">暂无需求记录</span>
+      <button class="btn-primary" style="margin-top:8px;padding:10px;font-size:13px;" onclick="openNeedModal()">+ 添加第一个需求</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title"><span class="icon">🎯</span> 需求统计</div>
+    <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F0F0F0;">
+        <span>🔧 辅助器具</span><span style="color:var(--text);font-weight:600;" id="needAssistive">0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F0F0F0;">
+        <span>🏥 医疗康复</span><span style="color:var(--text);font-weight:600;" id="needMedical">0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F0F0F0;">
+        <span>🎓 教育培训</span><span style="color:var(--text);font-weight:600;" id="needEducation">0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F0F0F0;">
+        <span>💼 就业支持</span><span style="color:var(--text);font-weight:600;" id="needEmployment">0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;">
+        <span>🏠 生活救助</span><span style="color:var(--text);font-weight:600;" id="needLife">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: 服务 -->
+<div class="page" id="page2">
+  <div class="card" style="background:linear-gradient(135deg,#E8F8F5,#F0FBF9);border:none;">
+    <div style="font-size:13px;color:var(--primary-dark);line-height:1.9;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:18px;">🏛️</span>
+        <span style="font-weight:700;font-size:15px;">残联服务体系</span>
+      </div>
+      上海市残疾人联合会 · 2024年服务清单<br>
+      政策咨询 | 康复服务 | 就业指导 | 法律援助
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#FEF3E2;">🔧</span> 辅助器具服务</div>
+    <div class="service-item" onclick="showToast('辅助器具适配服务')">
+      <div class="service-icon" style="background:#E8F8F5;">🦯</div>
+      <div class="service-info">
+        <div class="service-name">轮椅/拐杖适配</div>
+        <div class="service-desc">免费适配评估 + 辅具租借</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+    <div class="service-item" onclick="showToast('助视器验配服务')">
+      <div class="service-icon" style="background:#EEF2FF;">👓</div>
+      <div class="service-info">
+        <div class="service-name">助视器验配</div>
+        <div class="service-desc">低视力辅助设备免费发放</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+    <div class="service-item" onclick="showToast('助听器适配服务')">
+      <div class="service-icon" style="background:#FEF9E7;">🎧</div>
+      <div class="service-info">
+        <div class="service-name">助听器适配</div>
+        <div class="service-desc">听力检测 + 助听器验配补贴</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#EEF2FF;">🏥</span> 医疗康复服务</div>
+    <div class="service-item" onclick="showToast('康复训练服务')">
+      <div class="service-icon" style="background:#FEF2F2;">💆</div>
+      <div class="service-info">
+        <div class="service-name">免费康复训练</div>
+        <div class="service-desc">社区康复中心 · 每月8次</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+    <div class="service-item" onclick="showToast('上门医疗服务')">
+      <div class="service-icon" style="background:#F0FDF4;">🩺</div>
+      <div class="service-info">
+        <div class="service-name">家庭医生签约</div>
+        <div class="service-desc">上门问诊 · 用药指导</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#F5F0FF;">💼</span> 就业支持服务</div>
+    <div class="service-item" onclick="showToast('就业培训服务')">
+      <div class="service-icon" style="background:#FFF7ED;">💻</div>
+      <div class="service-info">
+        <div class="service-name">职业技能培训</div>
+        <div class="service-desc">电商/手工/IT · 免费报名</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+    <div class="service-item" onclick="showToast('就业推荐服务')">
+      <div class="service-icon" style="background:#F0FDF4;">🤝</div>
+      <div class="service-info">
+        <div class="service-name">残障就业岗位推荐</div>
+        <div class="service-desc">企业对接 · 岗位匹配</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#FEF2F2;">⚖️</span> 法律援助</div>
+    <div class="service-item" onclick="showToast('法律援助服务')">
+      <div class="service-icon" style="background:#FDF2F8;">📜</div>
+      <div class="service-info">
+        <div class="service-name">免费法律咨询</div>
+        <div class="service-desc">残疾人权益保障 · 劳动纠纷</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:#FEF3E2;">🎓</span> 教育支持</div>
+    <div class="service-item" onclick="showToast('教育支持服务')">
+      <div class="service-icon" style="background:#EEF2FF;">📚</div>
+      <div class="service-info">
+        <div class="service-name">特殊教育支持</div>
+        <div class="service-desc">学费减免 · 助学补贴申请</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+    <div class="service-item" onclick="showToast('继续教育服务')">
+      <div class="service-icon" style="background:#E8F8F5;">🎯</div>
+      <div class="service-info">
+        <div class="service-name">继续教育补贴</div>
+        <div class="service-desc">学历提升 · 资格证书</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: 紧急 -->
+<div class="page" id="page3">
+  <div class="emergency-card">
+    <h3>🆘 紧急求助</h3>
+    <div class="ec-row">
+      <div>
+        <div class="ec-name">紧急报警</div>
+      </div>
+      <div class="ec-phone">
+        <span>110</span>
+        <button class="ec-call-btn" onclick="showToast('正在拨打 110...')">📞</button>
+      </div>
+    </div>
+    <div class="ec-row">
+      <div>
+        <div class="ec-name">急救中心</div>
+      </div>
+      <div class="ec-phone">
+        <span>120</span>
+        <button class="ec-call-btn" onclick="showToast('正在拨打 120...')">📞</button>
+      </div>
+    </div>
+    <div class="ec-row">
+      <div>
+        <div class="ec-name">消防救援</div>
+      </div>
+      <div class="ec-phone">
+        <span>119</span>
+        <button class="ec-call-btn" onclick="showToast('正在拨打 119...')">📞</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <span class="section-title">📞 我的紧急联系人</span>
+    <span class="section-more" onclick="openEmergencyModal()">+ 添加</span>
+  </div>
+
+  <div id="emergencyList">
+    <div class="card" style="text-align:center;padding:24px;">
+      <span style="font-size:36px;display:block;margin-bottom:8px;">👥</span>
+      <p style="color:var(--text-secondary);font-size:13px;">暂无紧急联系人</p>
+      <button class="btn-primary" style="margin-top:12px;padding:10px;font-size:13px;" onclick="openEmergencyModal()">+ 添加联系人</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title"><span class="icon" style="background:#FEF2F2;">🏥</span> 附近医院</div>
+    <div class="service-item">
+      <div class="service-icon" style="background:#FEF2F2;">🏥</div>
+      <div class="service-info">
+        <div class="service-name">上海市第一人民医院</div>
+        <div class="service-desc">无障碍通道 · 距离 1.2km</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+    <div class="service-item">
+      <div class="service-icon" style="background:#FEF2F2;">🏥</div>
+      <div class="service-info">
+        <div class="service-name">上海市残疾人康复中心</div>
+        <div class="service-desc">专业康复 · 距离 2.5km</div>
+      </div>
+      <span class="service-arrow">›</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title"><span class="icon">📋</span> 服药提醒设置</div>
+    <div class="switch-row">
+      <div class="switch-info">
+        <div class="switch-title">服药提醒</div>
+        <div class="switch-desc">每日定时提醒服药</div>
+      </div>
+      <button class="switch" id="switchMeds" onclick="toggleSwitch(this)"></button>
+    </div>
+    <div class="switch-row">
+      <div class="switch-info">
+        <div class="switch-title">复诊提醒</div>
+        <div class="switch-desc">临近复诊日期提醒</div>
+      </div>
+      <button class="switch" id="switchFollowup" onclick="toggleSwitch(this)"></button>
+    </div>
+    <div class="switch-row">
+      <div class="switch-info">
+        <div class="switch-title">位置共享</div>
+        <div class="switch-desc">紧急情况下共享位置</div>
+      </div>
+      <button class="switch" id="switchLocation" onclick="toggleSwitch(this)"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab(0)">
+    <span class="nav-icon">📋</span>
+    <span>信息</span>
+  </button>
+  <button class="nav-item" onclick="switchTab(1)">
+    <span class="nav-icon">🛠️</span>
+    <span>需求</span>
+  </button>
+  <button class="nav-item" onclick="switchTab(2)">
+    <span class="nav-icon">🏥</span>
+    <span>服务</span>
+  </button>
+  <button class="nav-item" onclick="switchTab(3)">
+    <span class="nav-icon">📞</span>
+    <span>紧急</span>
+  </button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Need Modal -->
+<div class="modal-overlay" id="needModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📌 添加需求</div>
+    <div class="form-group">
+      <label class="form-label">需求类型</label>
+      <select class="form-select" id="modalNeedType">
+        <option value="">请选择需求类型</option>
+        <option>🔧 辅助器具</option>
+        <option>🏥 医疗康复</option>
+        <option>🎓 教育培训</option>
+        <option>💼 就业支持</option>
+        <option>🏠 生活救助</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">需求描述</label>
+      <input class="form-input" type="text" id="modalNeedDesc" placeholder="请简要描述您的具体需求" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">紧急程度</label>
+      <div class="tag-group">
+        <button class="tag selected" data-priority="低" onclick="selectPriority(this)">低</button>
+        <button class="tag" data-priority="中" onclick="selectPriority(this)">中</button>
+        <button class="tag" data-priority="高" onclick="selectPriority(this)">高</button>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="submitNeed()">提交需求</button>
+    <button class="btn-primary" style="background:#F3F4F6;color:var(--text-secondary);margin-top:8px;" onclick="closeNeedModal()">取消</button>
+  </div>
+</div>
+
+<!-- Emergency Modal -->
+<div class="modal-overlay" id="emergencyModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📞 添加紧急联系人</div>
+    <div class="form-group">
+      <label class="form-label">联系人姓名</label>
+      <input class="form-input" type="text" id="modalEcName" placeholder="请输入联系人姓名" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">关系</label>
+      <select class="form-select" id="modalEcRelation">
+        <option value="">请选择</option>
+        <option>配偶</option>
+        <option>子女</option>
+        <option>父母</option>
+        <option>兄弟姐妹</option>
+        <option>亲戚</option>
+        <option>朋友</option>
+        <option>社工</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">联系电话</label>
+      <input class="form-input" type="tel" id="modalEcPhone" placeholder="请输入手机号码" maxlength="11" />
+    </div>
+    <button class="btn-primary" onclick="submitEmergencyContact()">保存联系人</button>
+    <button class="btn-primary" style="background:#F3F4F6;color:var(--text-secondary);margin-top:8px;" onclick="closeEmergencyModal()">取消</button>
+  </div>
+</div>
+
+<script>
+  // State
+  let basicInfo = {};
+  let needs = [];
+  let emergencyContacts = [];
+  let selectedPriority = '低';
+
+  // Tab switch
+  function switchTab(idx) {
+    document.querySelectorAll('.page').forEach((p, i) => p.classList.toggle('active', i === idx));
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.nav-item').forEach((b, i) => b.classList.toggle('active', i === idx));
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // Save basic info
+  function saveBasicInfo() {
+    const name = document.getElementById('inputName').value.trim();
+    if (!name) { showToast('请输入姓名'); return; }
+    basicInfo = {
+      name,
+      gender: document.getElementById('inputGender').value,
+      age: document.getElementById('inputAge').value,
+      idCard: document.getElementById('inputIdCard').value,
+      disabilityType: document.getElementById('inputDisabilityType').value,
+      disabilityLevel: document.getElementById('inputDisabilityLevel').value,
+      disabilityCard: document.getElementById('inputDisabilityCard').value,
+      phone: document.getElementById('inputPhone').value,
+      address: document.getElementById('inputAddress').value,
+      economy: document.getElementById('inputEconomy').value,
+      caregiver: document.getElementById('inputCaregiver').value,
+      healthNote: document.getElementById('inputHealthNote').value,
+      bio: document.getElementById('inputBio').value,
+    };
+    document.getElementById('headerName').textContent = name;
+    document.getElementById('headerSub').textContent =
+      (basicInfo.disabilityType || '') + (basicInfo.disabilityLevel ? ' · ' + basicInfo.disabilityLevel + '级' : '');
+    // update avatar emoji by gender
+    const genderEmoji = { '男': '👨‍🦽', '女': '👩‍🦽' };
+    document.getElementById('headerAvatar').textContent = genderEmoji[basicInfo.gender] || '👤';
+    document.getElementById('avatarPreview').textContent = genderEmoji[basicInfo.gender] || '👤';
+    localStorage.setItem('disability_basicInfo', JSON.stringify(basicInfo));
+    showToast('✅ 信息已保存');
+  }
+
+  // Load saved data
+  function loadSavedData() {
+    const saved = localStorage.getItem('disability_basicInfo');
+    if (saved) {
+      basicInfo = JSON.parse(saved);
+      document.getElementById('inputName').value = basicInfo.name || '';
+      document.getElementById('inputGender').value = basicInfo.gender || '';
+      document.getElementById('inputAge').value = basicInfo.age || '';
+      document.getElementById('inputIdCard').value = basicInfo.idCard || '';
+      document.getElementById('inputDisabilityType').value = basicInfo.disabilityType || '';
+      document.getElementById('inputDisabilityLevel').value = basicInfo.disabilityLevel || '';
+      document.getElementById('inputDisabilityCard').value = basicInfo.disabilityCard || '';
+      document.getElementById('inputPhone').value = basicInfo.phone || '';
+      document.getElementById('inputAddress').value = basicInfo.address || '';
+      document.getElementById('inputEconomy').value = basicInfo.economy || '';
+      document.getElementById('inputCaregiver').value = basicInfo.caregiver || '';
+      document.getElementById('inputHealthNote').value = basicInfo.healthNote || '';
+      document.getElementById('inputBio').value = basicInfo.bio || '';
+      document.getElementById('headerName').textContent = basicInfo.name;
+      document.getElementById('headerSub').textContent =
+        (basicInfo.disabilityType || '') + (basicInfo.disabilityLevel ? ' · ' + basicInfo.disabilityLevel + '级' : '');
+      const genderEmoji = { '男': '👨‍🦽', '女': '👩‍🦽' };
+      document.getElementById('headerAvatar').textContent = genderEmoji[basicInfo.gender] || '👤';
+      document.getElementById('avatarPreview').textContent = genderEmoji[basicInfo.gender] || '👤';
+    }
+    const savedNeeds = localStorage.getItem('disability_needs');
+    if (savedNeeds) { needs = JSON.parse(savedNeeds); renderNeeds(); }
+    const savedEc = localStorage.getItem('disability_emergency');
+    if (savedEc) { emergencyContacts = JSON.parse(savedEc); renderEmergencyContacts(); }
+  }
+
+  // Priority selection
+  function selectPriority(el) {
+    document.querySelectorAll('[data-priority]').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPriority = el.dataset.priority;
+  }
+
+  // Need modal
+  function openNeedModal() { document.getElementById('needModal').classList.add('show'); }
+  function closeNeedModal() { document.getElementById('needModal').classList.remove('show'); }
+  function submitNeed() {
+    const type = document.getElementById('modalNeedType').value;
+    const desc = document.getElementById('modalNeedDesc').value.trim();
+    if (!type || !desc) { showToast('请填写完整信息'); return; }
+    const typeKey = type.replace(/^[^\s]+\s/, '');
+    needs.unshift({ type, typeKey, desc, priority: selectedPriority, date: new Date().toLocaleDateString('zh-CN'), status: '待处理' });
+    localStorage.setItem('disability_needs', JSON.stringify(needs));
+    renderNeeds();
+    closeNeedModal();
+    document.getElementById('modalNeedDesc').value = '';
+    showToast('✅ 需求已提交');
+  }
+
+  // Render needs
+  function renderNeeds() {
+    if (needs.length === 0) {
+      document.getElementById('needList').innerHTML = `
+        <div class="need-item" style="justify-content:center;flex-direction:column;gap:8px;">
+          <span style="font-size:36px;">📝</span>
+          <span style="color:var(--text-secondary);font-size:13px;">暂无需求记录</span>
+          <button class="btn-primary" style="margin-top:8px;padding:10px;font-size:13px;" onclick="openNeedModal()">+ 添加第一个需求</button>
+        </div>`;
+      document.getElementById('statNeeds').textContent = '0';
+      document.getElementById('statProcessing').textContent = '0';
+      document.getElementById('statDone').textContent = '0';
+      document.getElementById('progressPct').textContent = '0%';
+      document.getElementById('progressFill').style.width = '0%';
+      ['needAssistive','needMedical','needEducation','needEmployment','needLife'].forEach(id => document.getElementById(id).textContent = '0');
+      return;
+    }
+    const priorityColors = { '高': 'priority-high', '中': 'priority-mid', '低': 'priority-low' };
+    const typeIcons = { '辅助器具': '🦯', '医疗康复': '🏥', '教育培训': '🎓', '就业支持': '💼', '生活救助': '🏠' };
+    const typeBg = { '辅助器具': '#E8F8F5', '医疗康复': '#FEF2F2', '教育培训': '#EEF2FF', '就业支持': '#FFF7ED', '生活救助': '#F0FDF4' };
+    const icons = { '辅助器具': '🦯', '医疗康复': '🏥', '教育培训': '🎓', '就业支持': '💼', '生活救助': '🏠' };
+
+    document.getElementById('needList').innerHTML = needs.map((n, i) => {
+      const icon = icons[n.typeKey] || '📋';
+      const bg = typeBg[n.typeKey] || '#F5F5F5';
+      return `<div class="need-item" onclick="showToast('${n.desc}')">
+        <div class="need-icon-wrap" style="background:${bg}">${icon}</div>
+        <div class="need-content">
+          <div class="need-title">${n.type}</div>
+          <div class="need-meta">${n.desc} · ${n.date}</div>
+        </div>
+        <span class="need-priority ${priorityColors[n.priority]}">${n.priority}</span>
+      </div>`;
+    }).join('');
+
+    const total = needs.length;
+    const done = needs.filter(n => n.status === '已完成').length;
+    const processing = needs.filter(n => n.status === '处理中').length;
+    document.getElementById('statNeeds').textContent = total;
+    document.getElementById('statProcessing').textContent = processing;
+    document.getElementById('statDone').textContent = done;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    const typeCount = {};
+    needs.forEach(n => { typeCount[n.typeKey] = (typeCount[n.typeKey] || 0) + 1; });
+    document.getElementById('needAssistive').textContent = typeCount['辅助器具'] || 0;
+    document.getElementById('needMedical').textContent = typeCount['医疗康复'] || 0;
+    document.getElementById('needEducation').textContent = typeCount['教育培训'] || 0;
+    document.getElementById('needEmployment').textContent = typeCount['就业支持'] || 0;
+    document.getElementById('needLife').textContent = typeCount['生活救助'] || 0;
+  }
+
+  // Emergency modal
+  function openEmergencyModal() { document.getElementById('emergencyModal').classList.add('show'); }
+  function closeEmergencyModal() { document.getElementById('emergencyModal').classList.remove('show'); }
+  function submitEmergencyContact() {
+    const name = document.getElementById('modalEcName').value.trim();
+    const relation = document.getElementById('modalEcRelation').value;
+    const phone = document.getElementById('modalEcPhone').value.trim();
+    if (!name || !relation || !phone) { showToast('请填写完整信息'); return; }
+    emergencyContacts.push({ name, relation, phone });
+    localStorage.setItem('disability_emergency', JSON.stringify(emergencyContacts));
+    renderEmergencyContacts();
+    closeEmergencyModal();
+    document.getElementById('modalEcName').value = '';
+    document.getElementById('modalEcRelation').value = '';
+    document.getElementById('modalEcPhone').value = '';
+    showToast('✅ 联系人已添加');
+  }
+
+  function renderEmergencyContacts() {
+    if (emergencyContacts.length === 0) {
+      document.getElementById('emergencyList').innerHTML = `
+        <div class="card" style="text-align:center;padding:24px;">
+          <span style="font-size:36px;display:block;margin-bottom:8px;">👥</span>
+          <p style="color:var(--text-secondary);font-size:13px;">暂无紧急联系人</p>
+          <button class="btn-primary" style="margin-top:12px;padding:10px;font-size:13px;" onclick="openEmergencyModal()">+ 添加联系人</button>
+        </div>`;
+      return;
+    }
+    const emojis = { '配偶': '💑', '子女': '👶', '父母': '👨‍👩‍👧', '兄弟姐妹': '👫', '亲戚': '🏠', '朋友': '🤝', '社工': '🤵' };
+    document.getElementById('emergencyList').innerHTML = emergencyContacts.map(ec => `
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:44px;height:44px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">${emojis[ec.relation] || '👤'}</div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;">${ec.name}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${ec.relation} · ${ec.phone}</div>
+          </div>
+          <button onclick="showToast('正在呼叫 ${ec.phone}...')" style="width:36px;height:36px;border-radius:50%;background:var(--primary);border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;">📞</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // Toggle switch
+  function toggleSwitch(el) {
+    el.classList.toggle('on');
+    const on = el.classList.contains('on');
+    showToast(on ? '✅ 已开启' : '❌ 已关闭');
+  }
+
+  // Init
+  loadSavedData();
+
+  // Close modal on overlay click
+  document.getElementById('needModal').addEventListener('click', function(e) {
+    if (e.target === this) closeNeedModal();
+  });
+  document.getElementById('emergencyModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEmergencyModal();
+  });
+</script>
+</body>
+</html>
